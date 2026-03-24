@@ -1,7 +1,7 @@
 {
   "mcpServers": {
     "prowler": {
-      "type": "url",
+      "type": "http",
       "url": "https://mcp.prowler.com/mcp",
       "headers": {
         "Authorization": "Bearer ${PROWLER_APP_API_KEY}"
