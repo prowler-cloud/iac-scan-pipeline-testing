@@ -29,4 +29,4 @@ jobs:
       - name: Run Prowler IaC Scan
         env:
           PROWLER_CLOUD_API_KEY: ${{ secrets.PROWLER_CLOUD_API_KEY }}
-        run: prowler iac --scan-path ./terraform --push-to-cloud
+        run: prowler iac --scan-path ./terraform --push-to-cloud --provider-uid https://github.com/puchy22/iac_scan_pipeline_testing

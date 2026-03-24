@@ -50,6 +50,8 @@ Go to **Settings > Secrets and variables > Actions** and add:
 
 That's it — no AWS credentials required for IaC scanning.
 
+> **Note:** If `PROWLER_CLOUD_API_KEY` is not set, `--push-to-cloud` is silently skipped and results are only saved locally as OCSF JSON under `output/`. Make sure the secret is configured before running the workflow.
+
 ### 1.2 GitHub Actions Workflow
 
 The workflow is at [`.github/workflows/prowler-scan.yml`](.github/workflows/prowler-scan.yml). It triggers when Terraform files change:
@@ -86,14 +88,15 @@ jobs:
       - name: Run Prowler IaC Scan
         env:
           PROWLER_CLOUD_API_KEY: ${{ secrets.PROWLER_CLOUD_API_KEY }}
-        run: prowler iac --scan-path ./terraform --push-to-cloud
+        run: prowler iac --scan-path ./terraform --push-to-cloud --provider-uid https://github.com/puchy22/iac_scan_pipeline_testing
 ```
 
 **What it does:**
 - Checks out the repo code
 - Installs Prowler
 - Runs `prowler iac --scan-path ./terraform` to scan the Terraform files for misconfigurations
-- `--push-to-cloud` sends findings to Prowler Cloud
+- `--push-to-cloud` sends findings to Prowler Cloud (requires `PROWLER_CLOUD_API_KEY` — without it the push is silently skipped and results are only saved locally)
+- `--provider-uid` identifies this repo as the IaC source in Prowler Cloud
 
 **Triggers:**
 - **Push to `main`** — scans on every merge that changes `terraform/` files
@@ -296,7 +299,7 @@ Prowler's IaC scanner supports more than just Terraform:
 |-------|----------|
 | MCP server not connecting | Verify `PROWLER_APP_API_KEY` is set and valid. Run `claude mcp list` to check. |
 | GitHub Actions failing | Verify the `PROWLER_CLOUD_API_KEY` secret is set in the repo settings. |
-| No findings in Prowler Cloud | Check the workflow logs — ensure `prowler iac --scan-path ./terraform` ran successfully. |
+| No findings in Prowler Cloud | Check the workflow logs for "Push to Prowler Cloud skipped: no API key configured" — this means `PROWLER_CLOUD_API_KEY` is not set. |
 | Claude Code can't create a PR | Ensure `gh` CLI is authenticated: `gh auth status`. |
 
 ---
