@@ -1,0 +1,32 @@
+name: Prowler IaC Scan
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "terraform/**"
+  pull_request:
+    branches: [main]
+    paths:
+      - "terraform/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prowler-iac-scan:
+    name: Scan IaC with Prowler
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Install Prowler
+        run: pip install prowler
+
+      - name: Run Prowler IaC Scan
+        env:
+          PROWLER_CLOUD_API_KEY: ${{ secrets.PROWLER_CLOUD_API_KEY }}
+        run: prowler iac --scan-path ./terraform --push-to-cloud
