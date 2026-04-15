@@ -2,11 +2,12 @@ name: Prowler IaC Scan
 
 on:
   push:
-    branches: [main]
+    branches: [main, fix/restrict-security-group-egress]
     paths:
       - "terraform/**"
+      - ".github/workflows/**"
   pull_request:
-    branches: [main]
+    branches: [main, fix/restrict-security-group-egress]
     paths:
       - "terraform/**"
   workflow_dispatch:
