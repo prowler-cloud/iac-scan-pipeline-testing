@@ -39,5 +39,3 @@ jobs:
           output-formats: sarif json-ocsf
           upload-sarif: true
           flags: --scan-path ./terraform
-        env:
-          PROWLER_CLOUD_API_KEY: ${{ secrets.PROWLER_CLOUD_API_KEY }}
