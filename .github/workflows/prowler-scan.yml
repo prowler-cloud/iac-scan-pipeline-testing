@@ -2,17 +2,18 @@ name: Prowler IaC Scan
 
 on:
   push:
-    branches: [main]
+    branches: [main, fix/restrict-security-group-egress]
     paths:
       - "terraform/**"
   pull_request:
-    branches: [main]
+    branches: [main, fix/restrict-security-group-egress]
     paths:
       - "terraform/**"
   workflow_dispatch:
 
 permissions:
   contents: read
+  security-events: write
 
 jobs:
   prowler-iac-scan:
@@ -23,18 +24,20 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Install Trivy
-        run: |
-          sudo apt-get install -y wget apt-transport-https gnupg
-          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
-          echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb generic main" | sudo tee /etc/apt/sources.list.d/trivy.list
-          sudo apt-get update
-          sudo apt-get install -y trivy
-
-      - name: Install Prowler
-        run: pip install prowler
+      - name: Checkout Prowler Action
+        uses: actions/checkout@v4
+        with:
+          repository: prowler-cloud/prowler-action
+          ref: feat/PROWLER-1353-docker-action
+          path: .github/prowler-action
+          token: ${{ secrets.GH_PAT }}
 
       - name: Run Prowler IaC Scan
+        uses: ./.github/prowler-action
+        with:
+          provider: iac
+          output-formats: sarif json-ocsf
+          upload-sarif: true
+          flags: --scan-path ./terraform
         env:
           PROWLER_CLOUD_API_KEY: ${{ secrets.PROWLER_CLOUD_API_KEY }}
-        run: prowler iac --scan-path ./terraform --push-to-cloud --provider-uid https://github.com/puchy22/iac_scan_pipeline_testing
