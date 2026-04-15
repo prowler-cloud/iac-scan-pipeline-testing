@@ -5,10 +5,12 @@ on:
     branches: [main, fix/restrict-security-group-egress]
     paths:
       - "terraform/**"
+      - ".github/workflows/**"
   pull_request:
     branches: [main, fix/restrict-security-group-egress]
     paths:
       - "terraform/**"
+      - ".github/workflows/**"
   workflow_dispatch:
 
 permissions:
