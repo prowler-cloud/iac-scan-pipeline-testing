@@ -35,22 +35,11 @@ jobs:
           path: .github/prowler-action
           token: ${{ secrets.GH_PAT }}
 
-      # Temporary: build Prowler image from SARIF branch until it's released
-      - name: Checkout Prowler (SARIF branch)
-        uses: actions/checkout@v4
-        with:
-          repository: prowler-cloud/prowler
-          ref: feat/PROWLER-1352-add-sarif-output-support-for-iac-provider
-          path: .github/prowler-src
-          token: ${{ secrets.GH_PAT }}
-
-      - name: Build Prowler Docker image
-        run: docker build -t prowlercloud/prowler:stable .github/prowler-src
-
       - name: Run Prowler IaC Scan
         uses: ./.github/prowler-action
         with:
           provider: iac
+          image-tag: latest
           output-formats: sarif json-ocsf
           upload-sarif: true
           flags: --scan-path ./terraform
