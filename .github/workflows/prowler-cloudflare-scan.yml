@@ -1,6 +1,9 @@
 name: Prowler Cloudflare Scan
 
 on:
+  push:
+    branches: [feat/PROWLER-1353-test-docker-action]
+    paths: [.github/workflows/prowler-cloudflare-scan.yml]
   schedule:
     - cron: '0 0 * * 0'
   workflow_dispatch:
