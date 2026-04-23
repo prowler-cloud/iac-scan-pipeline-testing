@@ -20,16 +20,8 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Checkout Prowler Action
-        uses: actions/checkout@v4
-        with:
-          repository: prowler-cloud/prowler-action
-          ref: feat/PROWLER-1353-docker-action
-          path: .github/prowler-action
-          token: ${{ secrets.GH_PAT }}
-
       - name: Run Prowler Cloudflare Scan
-        uses: ./.github/prowler-action
+        uses: prowler-cloud/prowler@master
         with:
           provider: cloudflare
           image-tag: latest
