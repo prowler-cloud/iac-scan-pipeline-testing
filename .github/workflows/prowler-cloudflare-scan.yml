@@ -1,0 +1,35 @@
+name: Prowler Cloudflare Scan
+
+on:
+  schedule:
+    - cron: '0 0 * * 0'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  prowler-cloudflare-scan:
+    name: Scan Cloudflare with Prowler
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Checkout Prowler Action
+        uses: actions/checkout@v4
+        with:
+          repository: prowler-cloud/prowler-action
+          ref: feat/PROWLER-1353-docker-action
+          path: .github/prowler-action
+          token: ${{ secrets.GH_PAT }}
+
+      - name: Run Prowler Cloudflare Scan
+        uses: ./.github/prowler-action
+        with:
+          provider: cloudflare
+          image-tag: latest
+          extra-env: CLOUDFLARE_API_TOKEN
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
