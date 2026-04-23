@@ -2,12 +2,12 @@ name: Prowler IaC Scan
 
 on:
   push:
-    branches: [main, fix/restrict-security-group-egress]
+    branches: [main, fix/restrict-security-group-egress, feat/PROWLER-1353-test-docker-action]
     paths:
       - "terraform/**"
       - ".github/workflows/**"
   pull_request:
-    branches: [main, fix/restrict-security-group-egress]
+    branches: [main, fix/restrict-security-group-egress, feat/PROWLER-1353-test-docker-action]
     paths:
       - "terraform/**"
       - ".github/workflows/**"
