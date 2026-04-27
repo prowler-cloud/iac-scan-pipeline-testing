@@ -24,7 +24,8 @@ jobs:
         uses: prowler-cloud/prowler@master
         with:
           provider: cloudflare
-          image-tag: latest
           extra-env: CLOUDFLARE_API_TOKEN
+          push-to-cloud: true
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          PROWLER_CLOUD_API_KEY: ${{ secrets.PROWLER_CLOUD_API_KEY }}

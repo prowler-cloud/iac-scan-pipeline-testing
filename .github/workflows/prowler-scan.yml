@@ -31,7 +31,9 @@ jobs:
         uses: prowler-cloud/prowler@master
         with:
           provider: iac
-          image-tag: latest
           output-formats: sarif json-ocsf
           upload-sarif: true
+          push-to-cloud: true
           flags: --scan-path ./terraform
+        env:
+          PROWLER_CLOUD_API_KEY: ${{ secrets.PROWLER_CLOUD_API_KEY }}
