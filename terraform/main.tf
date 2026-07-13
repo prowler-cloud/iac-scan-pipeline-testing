@@ -110,11 +110,13 @@ resource "aws_db_instance" "database" {
 
   db_name  = "appdb"
   username = "admin"
-  password = "insecure-password-123"
+  # NOTE: Hardcoded password is an INTENTIONAL misconfiguration for this demo.
+  # This is a throwaway value — never commit real credentials to source control.
+  password = "insecure-password-123" # pragma: allowlist secret
 
-  publicly_accessible    = true
-  skip_final_snapshot    = true
-  deletion_protection    = false
+  publicly_accessible     = true
+  skip_final_snapshot     = true
+  deletion_protection     = false
   backup_retention_period = 0
 
   tags = {
