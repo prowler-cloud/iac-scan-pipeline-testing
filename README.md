@@ -64,6 +64,7 @@ on:
     branches: [main]
     paths:
       - "terraform/**"
+      - ".github/workflows/**"
   pull_request:
     branches: [main]
     paths:
@@ -79,8 +80,21 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
+      - name: Harden the runner (Audit all outbound calls)
+        uses: step-security/harden-runner@a5ad31d6a139d249332a2605b85202e8c0b78450 # v2.19.1
+        with:
+          egress-policy: audit
+
       - name: Checkout code
-        uses: actions/checkout@v4
+        uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4.3.1
+
+      - name: Install Trivy
+        run: |
+          sudo apt-get install -y wget apt-transport-https gnupg
+          wget -qO - https://aquasecurity.github.io/trivy-repo/deb/public.key | gpg --dearmor | sudo tee /usr/share/keyrings/trivy.gpg > /dev/null
+          echo "deb [signed-by=/usr/share/keyrings/trivy.gpg] https://aquasecurity.github.io/trivy-repo/deb generic main" | sudo tee /etc/apt/sources.list.d/trivy.list
+          sudo apt-get update
+          sudo apt-get install -y trivy
 
       - name: Install Prowler
         run: pip install prowler
@@ -88,15 +102,21 @@ jobs:
       - name: Run Prowler IaC Scan
         env:
           PROWLER_CLOUD_API_KEY: ${{ secrets.PROWLER_CLOUD_API_KEY }}
-        run: prowler iac --scan-path ./terraform --push-to-cloud --provider-uid https://github.com/puchy22/iac_scan_pipeline_testing
+        run: prowler iac --scan-path ./terraform --push-to-cloud --provider-uid https://github.com/prowler-cloud/iac-scan-pipeline-testing
 ```
 
 **What it does:**
+- Hardens the runner with [StepSecurity harden-runner](https://github.com/step-security/harden-runner) (audits outbound network calls)
 - Checks out the repo code
+- Installs [Trivy](https://github.com/aquasecurity/trivy) — Prowler's IaC provider uses it as the scanning engine
 - Installs Prowler
 - Runs `prowler iac --scan-path ./terraform` to scan the Terraform files for misconfigurations
 - `--push-to-cloud` sends findings to Prowler Cloud (requires `PROWLER_CLOUD_API_KEY` — without it the push is silently skipped and results are only saved locally)
 - `--provider-uid` identifies this repo as the IaC source in Prowler Cloud
+
+> **Note:** Third-party actions are pinned to a commit SHA (with the version in a comment) as a supply-chain best practice. When you fork, update `--provider-uid` to point at your own repository.
+>
+> **Forks:** Pull requests from forks don't have access to repository secrets, so `PROWLER_CLOUD_API_KEY` won't be available and the cloud push is skipped for fork PRs. Push to your own fork's `main` (or use `workflow_dispatch`) to push findings to Prowler Cloud.
 
 **Triggers:**
 - **Push to `main`** — scans on every merge that changes `terraform/` files
@@ -117,7 +137,23 @@ The [Prowler MCP Server](https://docs.prowler.com/getting-started/products/prowl
 
 ### Option A: Prowler Cloud MCP (Recommended)
 
-This repo includes a pre-configured [`.mcp.json`](.mcp.json) that uses the managed MCP endpoint. You just need to set the API key:
+This repo includes a pre-configured [`.mcp.json`](.mcp.json) that points at the managed Prowler Cloud MCP endpoint and reads your API key from the `PROWLER_APP_API_KEY` environment variable:
+
+```json
+{
+  "mcpServers": {
+    "prowler": {
+      "type": "http",
+      "url": "https://mcp.prowler.com/mcp",
+      "headers": {
+        "Authorization": "Bearer ${PROWLER_APP_API_KEY}"
+      }
+    }
+  }
+}
+```
+
+You just need to set the API key before launching Claude Code:
 
 ```bash
 export PROWLER_APP_API_KEY="pk_your_key_here"
@@ -174,7 +210,7 @@ Update `.mcp.json` to:
 ### Verify MCP Connection
 
 ```bash
-cd iac_scan_pipeline_testing
+cd iac-scan-pipeline-testing
 claude mcp list
 ```
 
@@ -214,7 +250,7 @@ Open [Prowler Cloud](https://cloud.prowler.com) and review the findings. You sho
 **Step 3: Open Claude Code**
 
 ```bash
-cd iac_scan_pipeline_testing
+cd iac-scan-pipeline-testing
 export PROWLER_APP_API_KEY="pk_your_key_here"
 claude
 ```
@@ -310,3 +346,9 @@ Prowler's IaC scanner supports more than just Terraform:
 - [Prowler CI/CD Cookbook](https://docs.prowler.com/user-guide/cookbooks/cicd-pipeline)
 - [Prowler MCP Server](https://docs.prowler.com/getting-started/products/prowler-mcp)
 - [Claude Code](https://docs.anthropic.com/en/docs/claude-code)
+
+---
+
+## License
+
+This project is licensed under the Apache License 2.0 — see the [LICENSE](LICENSE) file for details.

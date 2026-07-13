@@ -2,12 +2,12 @@ name: Prowler IaC Scan
 
 on:
   push:
-    branches: [main, fix/restrict-security-group-egress]
+    branches: [main]
     paths:
       - "terraform/**"
       - ".github/workflows/**"
   pull_request:
-    branches: [main, fix/restrict-security-group-egress]
+    branches: [main]
     paths:
       - "terraform/**"
   workflow_dispatch:
@@ -43,4 +43,4 @@ jobs:
       - name: Run Prowler IaC Scan
         env:
           PROWLER_CLOUD_API_KEY: ${{ secrets.PROWLER_CLOUD_API_KEY }}
-        run: prowler iac --scan-path ./terraform --push-to-cloud --provider-uid https://github.com/puchy22/iac_scan_pipeline_testing
+        run: prowler iac --scan-path ./terraform --push-to-cloud --provider-uid https://github.com/prowler-cloud/iac-scan-pipeline-testing
