@@ -1,21 +1,24 @@
 # Prowler IaC Scan Pipeline + Claude Code Auto-Remediation Demo
 
-This demo shows an end-to-end security workflow: **Prowler** scans the Terraform code in your repo on every push/PR, sends findings to **Prowler Cloud**, and then **Claude Code** consumes those findings via the **Prowler MCP Server** to automatically fix the issues and open a pull request.
+This demo shows an end-to-end security workflow: **Prowler** scans the Terraform code in your repo on every push/PR, sends findings to **Prowler Cloud**, and then **Claude Code** consumes those findings via the **Prowler MCP Server** to automatically fix the issues and open a pull request. Merging that PR triggers the next scan, closing the loop.
 
 ## Architecture
 
-```
-┌──────────────┐  push/PR  ┌───────────────────────┐           ┌───────────────┐
-│  Terraform   │──────────>│  GitHub Actions        │──────────>│ Prowler Cloud │
-│  (IaC code)  │           │  prowler iac --scan-path│          │ (Findings)    │
-└──────────────┘           └───────────────────────┘           └───────┬───────┘
-                                                                       │
-                                                               Prowler MCP Server
-                                                                       │
-                                                               ┌───────▼───────┐
-                                                               │  Claude Code   │
-                                                               │  (Fix + PR)    │
-                                                               └───────────────┘
+The workflow is a continuous loop, not a one-shot pipeline: every push or PR is scanned, findings land in Prowler Cloud, Claude Code turns them into a remediation PR, and merging that PR triggers the next scan that verifies the fixes.
+
+```mermaid
+flowchart TD
+    tf["Terraform code<br/>(terraform/)"]
+    gha["GitHub Actions<br/>prowler iac --scan-path ./terraform"]
+    cloud["Prowler Cloud<br/>(findings)"]
+    cc["Claude Code<br/>(auto-remediation)"]
+    pr["Pull request<br/>(security fixes)"]
+
+    tf -- "push / PR" --> gha
+    gha -- "--push-to-cloud" --> cloud
+    cloud -- "Prowler MCP Server" --> cc
+    cc -- "fix + open PR" --> pr
+    pr -- "merge re-triggers the scan" --> tf
 ```
 
 **Key point:** Prowler scans the IaC files directly (`prowler iac --scan-path ./terraform`) — no AWS credentials needed for the scan. It detects misconfigurations in the Terraform code itself before anything is deployed.
