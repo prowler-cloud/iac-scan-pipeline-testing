@@ -35,11 +35,11 @@ resource "aws_security_group" "web" {
   description = "Security group for web servers"
 
   ingress {
-    description = "SSH from anywhere"
+    description = "SSH from trusted networks"
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.allowed_ssh_cidr]
   }
 
   ingress {
@@ -83,7 +83,7 @@ resource "aws_instance" "web" {
   vpc_security_group_ids = [aws_security_group.web.id]
 
   root_block_device {
-    volume_size = 20
+    volume_size = 30
     volume_type = "gp3"
     encrypted   = false
   }
