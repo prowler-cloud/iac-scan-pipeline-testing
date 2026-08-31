@@ -35,11 +35,11 @@ resource "aws_security_group" "web" {
   description = "Security group for web servers"
 
   ingress {
-    description = "SSH from anywhere"
+    description = "SSH from trusted network"
     from_port   = 22
     to_port     = 22
     protocol    = "tcp"
-    cidr_blocks = ["0.0.0.0/0"]
+    cidr_blocks = [var.allowed_ssh_cidr]
   }
 
   ingress {
